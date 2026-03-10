@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Gemini Model Debugger</title>
+</head>
+<body>
+    <h1>Gemini Model Debugger</h1>
+    <div id="output">Loading...</div>
+
+    <script>
+        const apiKey = 'AIzaSyBgQcekfLBo1HiuP4dJ-17vfpUZKN7lhZM';
+        const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`;
+
+        fetch(url)
+            .then(res => {
+                const httpCode = res.status;
+                const output = document.getElementById('output');
+                output.innerHTML = `HTTP Status: ${httpCode}<br><br>`;
+
+                return res.json().then(data => ({ status: httpCode, data: data }));
+            })
+            .then(({ status, data }) => {
+                const output = document.getElementById('output');
+                if (status === 200) {
+                    let html = '<h3>Available Models:</h3><ul>';
+                    if (data.models && data.models.length > 0) {
+                        data.models.forEach(m => {
+                            const methods = m.supportedGenerationMethods ? m.supportedGenerationMethods.join(", ") : 'none';
+                            html += `<li><b>${m.name}</b> - ${m.displayName} (Supports: ${methods})</li>`;
+                        });
+                    } else {
+                        html += 'No models found in the response.';
+                    }
+                    html += '</ul>';
+                    output.innerHTML += html;
+                } else {
+                    output.innerHTML += `Error fetching models: ${JSON.stringify(data)}`;
+                }
+            })
+            .catch(err => {
+                document.getElementById('output').innerHTML = `Error: ${err.message}`;
+            });
+    </script>
+</body>
+</html>
